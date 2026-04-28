@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Ampfire LeadLogger",
+  "version": "1.1",
+  "description": "Automatically scrape Instagram leads and log them to Google Sheets",
+  "permissions": ["tabs", "scripting", "storage"],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://script.google.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon.png", "48": "icon.png", "128": "icon.png" }
+  },
+  "background": { "service_worker": "background.js" }
+}

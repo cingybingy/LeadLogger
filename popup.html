@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 300px; background: #0a0a0a; color: #fff; font-family: -apple-system, sans-serif; padding: 20px; }
+    .logo { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, #f97316, #ef4444); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .logo-text { font-size: 15px; font-weight: 700; }
+    .logo-sub { font-size: 10px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
+    #setup-screen { display: none; }
+    .setup-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .setup-desc { font-size: 11px; color: #555; line-height: 1.6; margin-bottom: 14px; }
+    .step { background: #111; border: 1px solid #222; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 11px; color: #888; line-height: 1.6; }
+    .step strong { color: #fff; display: block; margin-bottom: 2px; font-size: 11px; }
+    .url-input { width: 100%; background: #161616; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 11px; outline: none; margin-top: 12px; margin-bottom: 10px; font-family: monospace; }
+    .url-input:focus { border-color: #f97316; }
+    .url-input::placeholder { color: #333; }
+    #main-ui { display: none; }
+    .status-bar { background: #161616; border: 1px solid #222; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; display: none; }
+    .status-bar.visible { display: block; }
+    .status-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 4px; background: #222; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+    .progress-count { font-size: 12px; color: #f97316; font-weight: 600; min-width: 40px; text-align: right; }
+    .input-group { margin-bottom: 12px; }
+    .input-label { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .number-input { width: 100%; background: #161616; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 22px; font-weight: 700; text-align: center; outline: none; }
+    .number-input:focus { border-color: #f97316; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn-start { background: linear-gradient(135deg, #f97316, #ef4444); color: #fff; }
+    .btn-start:hover { opacity: 0.9; }
+    .btn-start:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-stop { background: #1a1a1a; color: #666; border: 1px solid #2a2a2a; }
+    .btn-stop:hover { color: #ef4444; border-color: #ef4444; }
+    .btn-stop:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .settings-link { display: block; text-align: center; font-size: 10px; color: #333; margin-top: 12px; cursor: pointer; }
+    .settings-link:hover { color: #666; }
+    .results { margin-top: 14px; max-height: 160px; overflow-y: auto; }
+    .result-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #161616; }
+    .result-dot { width: 6px; height: 6px; border-radius: 50%; background: #f97316; flex-shrink: 0; }
+    .result-name { font-size: 12px; color: #ccc; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-email { font-size: 10px; color: #f97316; }
+    .result-meta { font-size: 10px; color: #444; }
+    .msg { border-radius: 8px; padding: 10px 12px; font-size: 11px; margin-top: 10px; display: none; }
+    .msg.visible { display: block; }
+    .msg.error { background: #1a0a0a; border: 1px solid #3a1a1a; color: #ef4444; }
+    .msg.success { background: #0a1a0a; border: 1px solid #1a3a1a; color: #4ade80; text-align: center; }
+    .not-instagram { text-align: center; padding: 20px 0; }
+    .not-instagram p { color: #444; font-size: 12px; line-height: 1.6; }
+    .not-instagram .icon { font-size: 28px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="logo">
+    <div class="logo-icon">🔥</div>
+    <div>
+      <div class="logo-text">Ampfire</div>
+      <div class="logo-sub">Lead Logger</div>
+    </div>
+  </div>
+  <div id="not-instagram" class="not-instagram" style="display:none">
+    <div class="icon">📱</div>
+    <p>Open Instagram Saved Collection first, then click the extension.</p>
+  </div>
+  <div id="setup-screen">
+    <div class="setup-title">One-time setup</div>
+    <div class="setup-desc">Connect your Google Sheet so leads get logged automatically.</div>
+    <div class="step"><strong>Step 1 — Set up Apps Script</strong>Open your Google Sheet → Extensions → Apps Script → paste the script from README.txt → Deploy as Web App → copy the URL.</div>
+    <div class="step"><strong>Step 2 — Paste your Web App URL below</strong>It looks like: script.google.com/macros/s/.../exec</div>
+    <input type="text" class="url-input" id="sheet-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="btn btn-start btn-full" id="btn-save-url">Save & Continue →</button>
+    <div class="msg error" id="setup-error"></div>
+  </div>
+  <div id="main-ui">
+    <div class="status-bar" id="status-bar">
+      <div class="status-label">Progress</div>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-count" id="progress-count">0/0</div>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">How many leads?</div>
+      <input type="number" class="number-input" id="lead-count" value="10" min="1" max="100">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-start" id="btn-start">▶ Start</button>
+      <button class="btn btn-stop" id="btn-stop" disabled>■ Stop</button>
+    </div>
+    <div class="msg error" id="error-msg"></div>
+    <div class="msg success" id="done-banner"></div>
+    <div class="results" id="results"></div>
+    <span class="settings-link" id="settings-link">⚙ Change sheet URL</span>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
